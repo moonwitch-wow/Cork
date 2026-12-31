@@ -5,7 +5,7 @@ local ldb = LibStub:GetLibrary("LibDataBroker-1.1")
 
 local MAINHAND, OFFHAND = GetInventorySlotInfo("MainHandSlot"), GetInventorySlotInfo("SecondaryHandSlot")
 local offhands = {INVTYPE_WEAPON = true, INVTYPE_WEAPONOFFHAND = true}
-local _, _, _, _, _, _, _, _, _, _, _, MISC = C_AuctionHouse and C_AuctionHouse.GetAuctionItemSubClasses(1) or GetAuctionItemSubClasses(1)
+local _, _, _, _, _, _, _, _, _, _, _, MISC = Cork.API.GetAuctionItemSubClasses(1)
 local IconLine = Cork.IconLine
 
 -- Creates a module for applying temp enchants (poisons, etc) to weapons
@@ -27,13 +27,13 @@ function Cork:GenerateTempEnchant(slotname, spellids, minlevel, itemmap)
 
 	local buffnames, icons, known = {}, {}
 	for _,id in pairs(spellids) do
-		local spellname, _, icon = GetSpellInfo(id)
+		local spellname, _, icon = Cork.API.GetSpellInfo(id)
 		buffnames[id], icons[spellname] = spellname, icon
 	end
 
 	local function RefreshKnownSpells() -- Refresh in case the player has learned this since login
 		if not isspells then return end
-		for buff in pairs(icons) do if known[buff] == nil then known[buff] = GetSpellInfo(buff) end end
+		for buff in pairs(icons) do if known[buff] == nil then known[buff] = Cork.API.GetSpellInfo(buff) end end
 	end
 
 	if not isspells then Cork.defaultspc[modulename.."-enabled"] = UnitLevel("player") >= minlevel end
@@ -60,7 +60,7 @@ function Cork:GenerateTempEnchant(slotname, spellids, minlevel, itemmap)
 			return frame:SetManyAttributes("type1", "spell", "spell", Cork.dbpc[modulename.."-spell"])
 		else
 			local id = itemmap[Cork.dbpc[modulename.."-spell"]]
-			if id and (GetItemCount(id) or 0) > 0 then return frame:SetManyAttributes("type1", "macro", "macrotext1", "/use item:"..id.."\n/use "..weaponslot) end
+			if id and (Cork.API.GetItemCount(id) or 0) > 0 then return frame:SetManyAttributes("type1", "macro", "macrotext1", "/use item:"..id.."\n/use "..weaponslot) end
 		end
 	end
 
@@ -70,13 +70,13 @@ function Cork:GenerateTempEnchant(slotname, spellids, minlevel, itemmap)
 		elapsed = 0
 
 		-- Return out if resting (with debug off) or if we have an active spell
-		if (IsResting() and not Cork.db.debug) or select(weaponindex*3-2, GetWeaponEnchantInfo()) then dataobj.custom = nil return end
+		if (IsResting() and not Cork.db.debug) or Cork.API.HasWeaponEnchant(weaponindex) then dataobj.custom = nil return end
 
 		-- Check that we have the right weapon type equipped
 		local equippedID = GetInventoryItemID("player", weaponslot)
-		if not equippedID or select(7, GetItemInfo(equippedID)) == MISC
-		or (slotname == INVTYPE_WEAPONOFFHAND and not offhands[select(9, GetItemInfo(equippedID))])
-		or (slotname == INVTYPE_THROWN and select(9, GetItemInfo(equippedID)) ~= "INVTYPE_THROWN") then
+		if not equippedID or select(7, Cork.API.GetItemInfo(equippedID)) == MISC
+		or (slotname == INVTYPE_WEAPONOFFHAND and not offhands[select(9, Cork.API.GetItemInfo(equippedID))])
+		or (slotname == INVTYPE_THROWN and select(9, Cork.API.GetItemInfo(equippedID)) ~= "INVTYPE_THROWN") then
 			dataobj.custom = nil
 			return
 		end

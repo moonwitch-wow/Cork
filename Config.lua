@@ -7,7 +7,7 @@ local GAP = 8
 local tekcheck = LibStub("tekKonfig-Checkbox")
 
 
-local frame = CreateFrame("Frame", nil, InterfaceOptionsFramePanelContainer)
+local frame = CreateFrame("Frame")
 Cork.config = frame
 frame.name = "Cork"
 frame:Hide()
@@ -191,7 +191,12 @@ frame:SetScript("OnShow", function()
 	frame:Update()
 end)
 
-InterfaceOptions_AddCategory(frame)
+local category
+if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
+	category = Settings.RegisterCanvasLayoutCategory(frame, frame.name, frame.name)
+	Settings.RegisterAddOnCategory(category)
+	Cork.settingsCategory = category
+end
 
 
 ----------------------------
@@ -200,12 +205,16 @@ InterfaceOptions_AddCategory(frame)
 
 local ldb = LibStub:GetLibrary("LibDataBroker-1.1")
 local dataobj = ldb:GetDataObjectByName("CorkLauncher") or ldb:NewDataObject("CorkLauncher", {type = "launcher", icon = "Interface\\Icons\\INV_Drink_11", tocname = "Cork"})
-dataobj.OnClick = function() InterfaceOptionsFrame_OpenToCategory(frame) end
+dataobj.OnClick = function()
+	if category and Settings and Settings.OpenToCategory then
+		Settings.OpenToCategory(category.ID)
+	end
+end
 
 
 ----------------------------
 --       Key Binding      --
 ----------------------------
 
-setglobal("BINDING_HEADER_CORK", "Cork")
-setglobal("BINDING_NAME_CLICK CorkFrame:LeftButton", "Click the Cork frame")
+_G.BINDING_HEADER_CORK = "Cork"
+_G["BINDING_NAME_CLICK CorkFrame:LeftButton"] = "Click the Cork frame"

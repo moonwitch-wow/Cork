@@ -70,9 +70,9 @@ function dataobj:Scan()
 
 	for id,threshold in pairs(ITEMS) do
 		local bank = not not receipts[id]
-		local count = GetItemCount(id, bank) or 0
+		local count = Cork.API.GetItemCount(id, bank) or 0
 		if count >= threshold then
-			local itemName, _, _, _, _, _, _, _, _, itemTexture = GetItemInfo(id)
+			local itemName, _, _, _, _, _, _, _, _, itemTexture = Cork.API.GetItemInfo(id)
 			if itemName then
 				dataobj.player = IconLine(itemTexture, itemName.." ("..count..")")
 				return
@@ -88,7 +88,7 @@ function dataobj:CorkIt(frame)
 	if dataobj.player then
 		for id,threshold in pairs(ITEMS) do
 			local bank = not not receipts[id]
-			if (GetItemCount(id, bank) or 0) >= threshold then
+			if (Cork.API.GetItemCount(id, bank) or 0) >= threshold then
 				return frame:SetManyAttributes("type1", "item", "item1", "item:"..id)
 			end
 		end

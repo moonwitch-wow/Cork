@@ -43,7 +43,7 @@ local function Test(self)
 	if not ns.InGarrison() or not HasTree() then return end
 
 	for id in pairs(foods) do
-		if GetItemCount(id) > 0 then return end
+		if ns.API.GetItemCount(id) > 0 then return end
 	end
 
 	return true

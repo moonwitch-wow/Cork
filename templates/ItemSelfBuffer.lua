@@ -5,16 +5,21 @@ local ae = LibStub("AceEvent-3.0")
 
 
 local function Init(self)
-	local itemname = GetItemInfo(self.itemid)
+	local itemname = ns.API.GetItemInfo(self.itemid)
 	if itemname ~= nil then
-		self.name = GetItemInfo(self.itemid)
+		self.name = ns.API.GetItemInfo(self.itemid)
 		self.spellname = self.name
 		self.spells = {self.name}
-		self.iconline  = ns.IconLine(GetItemIcon(self.itemid), self.name)
+		self.iconline  = ns.IconLine(ns.API.GetItemIcon(self.itemid), self.name)
+	else
+		self.name = self.name or ("Unknown item #"..self.itemid)
 	end
-	local itemID, name, texture, collected = C_ToyBox.GetToyInfo(self.itemid)
+	local toyID, name
+	if C_ToyBox and C_ToyBox.GetToyInfo then
+		toyID, name = C_ToyBox.GetToyInfo(self.itemid)
+	end
 	self.toyname = name
-	ns.defaultspc[self.name.."-enabled"] = collected or (GetItemCount(self.itemid) > 0)
+	ns.defaultspc[self.name.."-enabled"] = (toyID ~= nil) or (ns.API.GetItemCount(self.itemid) > 0)
 end
 
 
@@ -27,9 +32,9 @@ end
 
 
 function ns:GenerateItemSelfBuffer(itemid, buffid)
-	local itemname = GetItemInfo(itemid) or ("Unknown item #".. itemid)
-	local icon = GetItemIcon(itemid)
-	local buff = buffid and GetSpellInfo(buffid) or itemname
+	local itemname = ns.API.GetItemInfo(itemid) or ("Unknown item #".. itemid)
+	local icon = ns.API.GetItemIcon(itemid)
+	local buff = buffid and ns.API.GetSpellInfo(buffid) or itemname
 
 	local dataobj = ns:GenerateSelfBuffer(itemname, icon, buff)
 	dataobj.tiplink = "item:".. itemid

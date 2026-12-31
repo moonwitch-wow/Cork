@@ -37,8 +37,8 @@ local OPENABLE_IDS = {
 
 local function Test()
 	for bag=0,4 do
-		for slot=1,GetContainerNumSlots(bag) do
-			local itemid = GetContainerItemID(bag, slot)
+		for slot=1,ns.API.GetContainerNumSlots(bag) do
+			local itemid = ns.API.GetContainerItemID(bag, slot)
 			if itemid and OPENABLE_IDS[itemid] then return itemid end
 		end
 	end
@@ -54,8 +54,8 @@ function dataobj:Scan()
 
 	lastid = Test()
 	if lastid then
-		local num = GetItemCount(lastid)
-		local itemname, _, _, _, _, _, _, _, _, texture = GetItemInfo(lastid)
+		local num = ns.API.GetItemCount(lastid)
+		local itemname, _, _, _, _, _, _, _, _, texture = ns.API.GetItemInfo(lastid)
 		if itemname ~= nil then
 			self.player = ns.IconLine(texture, itemname.. " (".. num.. ")")
 		else

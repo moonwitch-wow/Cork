@@ -1,4 +1,5 @@
-## Interface: 70100
+## Interface: 16001
+## AllowLoadGameType: forever
 
 ## Title: Cork
 ## Notes: Buff reminders and more
@@ -20,6 +21,8 @@ tekKonfig\tekKonfig.xml
 CallbackHandler-1.0.lua
 LibDataBroker-1.1\LibDataBroker-1.1.lua
 AceEvent-3.0\AceEvent-3.0.xml
+
+ForeverAPI.lua
 
 services\holiday_active.lua
 
@@ -54,30 +57,16 @@ modules\WarlockPets.lua
 modules\WarlockSoulLink.lua
 modules\Warrior.lua
 
-modules\ArtifactPowerItems.lua
 modules\BattleStandard.lua
-modules\BonusEvents.lua
 modules\BuffItems.lua
-modules\ClassHallWorkOrders.lua
 modules\Capsules.lua
 modules\Combine.lua
 modules\DarkmoonExp.lua
 modules\FishingHat.lua
-modules\GarrisonBodyguardMinifier.lua
-modules\GarrisonBuildings.lua
-modules\GarrisonCache.lua
-modules\GarrisonFreeFood.lua
-modules\GarrisonMineItems.lua
-modules\GarrisonMissions.lua
-modules\GarrisonWorkOrders.lua
 modules\LancePole.lua
 modules\Lures.lua
-modules\Minipet.lua
 modules\OpenableItems.lua
 modules\PilgrimsBountyRep.lua
-modules\QuestStartingItems.lua
 modules\Repairs.lua
-modules\Salvage.lua
-modules\Talents.lua
-modules\Tracking.lua
+modules\QuestStartingItems.lua
 modules\WellFed.lua

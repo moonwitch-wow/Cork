@@ -38,15 +38,18 @@ end)
 
 local meta = {__index = Cork.defaultspc}
 ae.RegisterEvent("Cork", "PLAYER_LOGIN", function()
-	if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
-		local lastspec = GetSpecialization()
+	if Cork.API.IsForever() then
+		-- Forever has one class-level specialization; talents are not specs.
+		Cork.dbpc = setmetatable(CorkDBPC[1], meta)
+	elseif WOW_PROJECT_MAINLINE and WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+		local lastspec = Cork.API.GetSpecialization()
 		Cork.dbpc = setmetatable(CorkDBPC[lastspec], meta)
 		ae.RegisterEvent("Cork", "PLAYER_TALENT_UPDATE", function()
-			if lastspec == GetSpecialization() then return end
+			if lastspec == Cork.API.GetSpecialization() then return end
 
-			lastspec = GetSpecialization()
+			lastspec = Cork.API.GetSpecialization()
 			for i,v in pairs(Cork.defaultspc) do if Cork.dbpc[i] == v then Cork.dbpc[i] = nil end end
-			Cork.dbpc = setmetatable(CorkDBPC[lastspec], meta)
+			Cork.dbpc = setmetatable(CorkDBPC[lastspec] or CorkDBPC[1], meta)
 
 			if Cork.config.Update then Cork.config:Update() end
 			for name,dataobj in pairs(Cork.corks) do if dataobj.Init then dataobj:Init() end end
@@ -118,7 +121,11 @@ anchor:SetWidth(text:GetStringWidth() + 8)
 anchor:SetMovable(true)
 anchor:RegisterForDrag("LeftButton")
 
-anchor:SetScript("OnClick", function(self) InterfaceOptionsFrame_OpenToCategory(Cork.config) end)
+anchor:SetScript("OnClick", function(self)
+	if Cork.settingsCategory and Settings and Settings.OpenToCategory then
+		Settings.OpenToCategory(Cork.settingsCategory.ID)
+	end
+end)
 
 
 anchor:SetScript("OnDragStart", function(self)
@@ -185,7 +192,7 @@ function Cork.Update(event, name, attr, value, dataobj)
 	table.wipe(activecorks)
 	table.wipe(usedcorks)
 
-	local inbg = GetZonePVPInfo() == "combat" or select(2, IsInInstance()) == "pvp"
+	local inbg = Cork.API.GetZonePVPInfo() == "combat" or select(2, IsInInstance()) == "pvp"
 
 	for i,dataobj in ipairs(Cork.sortedcorks) do
 		if dataobj.nobg and inbg then usedcorks[dataobj] = true end
@@ -294,7 +301,7 @@ end)
 --------------------------------
 
 function Cork.IsSpellInRange(spell, unit)
-	return IsSpellInRange(spell, unit) == 1
+	return Cork.API.IsSpellInRange(spell, unit) == 1
 end
 
 function Cork.SpellCastableOnUnit(spell, unit)
@@ -306,15 +313,10 @@ function Cork.IconLine(icon, text, token)
 end
 
 function Cork.UnitAura(unit, aura)
-	for i = 1, BUFF_MAX_DISPLAY do
-		if aura == select('#', UnitAura(unit, i)) then
-			return true
-		end
-	end
-	return false
+	return Cork.API.UnitAura(unit, aura)
 end
 
-if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+if Cork.API.IsForever() or (WOW_PROJECT_MAINLINE and WOW_PROJECT_ID == WOW_PROJECT_MAINLINE) then
 	local last_thresh
 	function Cork.RaidThresh()
 		if not last_thresh then

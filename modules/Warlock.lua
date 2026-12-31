@@ -1,16 +1,19 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, Cork = ...
 if Cork.MYCLASS ~= "WARLOCK" then return end
 
 
 -- Grimoire of Sacrifice
-local spellname, _, icon = GetSpellInfo(108503)
-Cork:GenerateSelfBuffer(spellname, icon)
+if not Cork.IS_FOREVER then
+	local spellname, _, icon = Cork.API.GetSpellInfo(108503)
+	if spellname then Cork:GenerateSelfBuffer(spellname, icon) end
+end
 
 
 -- Soulstone
-local spellname, _, icon = GetSpellInfo(20707)
+local spellname, _, icon = Cork.API.GetSpellInfo(20707)
+if not spellname then return end
 local dataobj = Cork:GenerateLastBuffedBuffer(spellname, icon)
 
 local wasgrouped

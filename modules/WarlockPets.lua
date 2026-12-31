@@ -1,4 +1,4 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, Cork = ...
 if Cork.MYCLASS ~= "WARLOCK" then return end
@@ -9,14 +9,13 @@ local IconLine = Cork.IconLine
 local ldb, ae = LibStub:GetLibrary("LibDataBroker-1.1"), LibStub("AceEvent-3.0")
 
 
-local soulburn = GetSpellInfo(74434) --19393
+local soulburn = Cork.API.GetSpellInfo(74434) --19393
 --
 local knowssoulburn
-local spellidlist = {688, 697, 712, 691, 1122, 30146, 157757} -- imp, voidwalker, succubus, felhunter, infernal
+local spellidlist = {688, 697, 712, 691, 1122} -- imp, voidwalker, succubus, felhunter, infernal
 local buffnames, icons, known = {}, {}, {}
 for _,id in pairs(spellidlist) do
-	local spellname, _, icon = GetSpellInfo(id)
-	_G.print("Warlock Pets", spellname, icon)
+	local spellname, _, icon = Cork.API.GetSpellInfo(id)
 	if spellname then
 		buffnames[id], icons[spellname] = spellname, icon
 	end
@@ -27,24 +26,21 @@ Cork.defaultspc["Summon demon-spell"] = buffnames[spellidlist[1]]
 local dataobj = ldb:NewDataObject("Cork Summon demon", {type = "cork"})
 
 local function RefreshKnownSpells() -- Refresh in case the player has learned this since login
-	for buff in pairs(icons) do if known[buff] == nil then known[buff] = GetSpellInfo(buff) end end
+	for buff in pairs(icons) do if known[buff] == nil then known[buff] = Cork.API.GetSpellInfo(buff) end end
 end
 
 function dataobj:Init() RefreshKnownSpells() Cork.defaultspc["Summon demon-enabled"] = known[buffnames[spellidlist[1]]] ~= nil end
 function dataobj:Scan()
-	_G.print("WP Scan", Cork.dbpc["Summon demon-spell"])
 	if IsMounted() or not Cork.dbpc["Summon demon-enabled"] or UnitExists("pet") then dataobj.player = nil
 	else dataobj.player = IconLine(icons[Cork.dbpc["Summon demon-spell"]], Cork.dbpc["Summon demon-spell"]) end
 
 end
 
 ae.RegisterEvent("Cork Summon demon", "UNIT_PET", function(event, unit) if unit == "player" then dataobj:Scan() end end)
-if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
-	ae.RegisterEvent("Cork mount check", "COMPANION_UPDATE", function(event, type) if type == "MOUNT" then dataobj:Scan() end end)
-end
+ae.RegisterEvent("Cork mount check", "PLAYER_MOUNT_DISPLAY_CHANGED", function() dataobj:Scan() end)
 function dataobj:CorkIt(frame)
 	if self.player then
-		knowssoulburn = knowssoulburn or GetSpellInfo(soulburn)
+		knowssoulburn = knowssoulburn or Cork.API.GetSpellInfo(soulburn)
 		if knowssoulburn then
 			return frame:SetManyAttributes("type1", "macro", "macrotext1", "/cast ".. soulburn.. "\n/cast ".. Cork.dbpc["Summon demon-spell"])
 		else
@@ -74,9 +70,8 @@ frame:SetScript("OnShow", function()
 	end
 
 	local function OnEnter(self)
-		_G.print("WP OnEnter", self.buff, GetSpellLink(self.buff))
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetHyperlink(GetSpellLink(self.buff))
+		GameTooltip:SetHyperlink(Cork.API.GetSpellLink(self.buff))
 	end
 	local function OnLeave() GameTooltip:Hide() end
 

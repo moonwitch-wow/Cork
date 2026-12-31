@@ -25,11 +25,11 @@ local hats = {
 }
 local function Test(id)
 	if not Cork.dbpc[dataobj.name.."-enabled"] then return end
-	if not IsEquippedItemType("Fishing Pole") then return end
+	if not Cork.API.IsEquippedItemType("Fishing Pole") then return end
 
 	for _,id in ipairs(hats) do
-		if GetItemCount(id) > 0 then
-			return (not IsEquippedItem(id)) and id
+		if Cork.API.GetItemCount(id) > 0 then
+			return (not Cork.API.IsEquippedItem(id)) and id
 		end
 	end
 end
@@ -40,7 +40,7 @@ function dataobj:Scan(event, unit)
 
 	local id = Test()
 	if id then
-		self.player = IconLine(GetItemIcon(id), (GetItemInfo(id)))
+		self.player = IconLine(Cork.API.GetItemIcon(id), (Cork.API.GetItemInfo(id)))
 	else
 		self.player = nil
 	end

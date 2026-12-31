@@ -1,4 +1,4 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, Cork = ...
 if Cork.MYCLASS ~= "WARLOCK" then return end
@@ -22,15 +22,15 @@ end)
 -- local soul_link_enabled = select(5, GetTalentInfo(3,1,GetActiveSpecGroup()))
 -- if soul_link_enabled then
 if subSpellName ~= "" then
-	local spellname, _, icon = GetSpellInfo(spellID)
+	local spellname, _, icon = Cork.API.GetSpellInfo(spellID)
 	local IconLine = Cork.IconLine(icon, spellname)
 
-	local dataobj = LibStub:GetLibrary("LibDataBroker-1.1"):NewDataObject("Cork "..spellname, {type = "cork", tiplink = GetSpellLink(spellID)})
+	local dataobj = LibStub:GetLibrary("LibDataBroker-1.1"):NewDataObject("Cork "..spellname, {type = "cork", tiplink = Cork.API.GetSpellLink(spellID)})
 
-	function dataobj:Init() Cork.defaultspc[spellname.."-enabled"] = GetSpellInfo(spellID) ~= nil end
+	function dataobj:Init() Cork.defaultspc[spellname.."-enabled"] = Cork.API.GetSpellInfo(spellID) ~= nil end
 
 	local function Test(unit)
-		if Cork.dbpc[spellname.."-enabled"] and UnitExists("pet") and not UnitIsDead("pet") and not UnitAura("pet", spellname) and UnitName("pet") ~= UNKNOWN and not IsMounted() then
+		if Cork.dbpc[spellname.."-enabled"] and UnitExists("pet") and not UnitIsDead("pet") and not Cork.API.UnitAura("pet", spellname) and UnitName("pet") ~= UNKNOWN and not IsMounted() then
 			return IconLine
 		end
 	end

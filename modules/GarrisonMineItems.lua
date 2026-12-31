@@ -20,7 +20,7 @@ end
 
 
 local function TestWithoutResting(self)
-	if Cork.dbpc[self.spellname.."-enabled"] and not self.HasBuff(self.spells) and GetItemCount(self.itemid) > 0 then
+	if Cork.dbpc[self.spellname.."-enabled"] and not self.HasBuff(self.spells) and Cork.API.GetItemCount(self.itemid) > 0 then
 		return self.iconline
 	end
 end
@@ -31,8 +31,8 @@ local function Test(self)
 end
 
 
-local itemname = GetItemInfo(118897) or "Miner's Coffee"
-local buffname, _, icon = GetSpellInfo(176049)
+local itemname = Cork.API.GetItemInfo(118897) or "Miner's Coffee"
+local buffname, _, icon = Cork.API.GetSpellInfo(176049)
 local dataobj = Cork:GenerateSelfBuffer(itemname, icon, buffname)
 dataobj.Init = Init
 dataobj.Test = Test
@@ -45,8 +45,8 @@ function dataobj:CorkIt(frame)
 end
 
 
-local itemname = GetItemInfo(118903) or "Preserved Mining Pick"
-local buffname, _, icon = GetSpellInfo(176061)
+local itemname = Cork.API.GetItemInfo(118903) or "Preserved Mining Pick"
+local buffname, _, icon = Cork.API.GetSpellInfo(176061)
 local dataobj = Cork:GenerateSelfBuffer(itemname, icon, buffname)
 dataobj.Init = Init
 dataobj.Test = Test

@@ -1,4 +1,4 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, Cork = ...
 local IconLine = Cork.IconLine("Interface\\OptionsFrame\\UI-OptionsFrame-NewFeatureIcon", "Quest starter")
@@ -15,8 +15,8 @@ local dataobj = ldb:NewDataObject("Cork Quest Starting Items", {
 })
 
 local function TestBag(bag)
-	for slot=0,GetContainerNumSlots(bag) do
-		local _, qid, active = GetContainerItemQuestInfo(bag, slot)
+	for slot=1,Cork.API.GetContainerNumSlots(bag) do
+		local _, qid, active = Cork.API.GetContainerItemQuestInfo(bag, slot)
 		if qid and not active then return true end
 	end
 end
@@ -45,10 +45,10 @@ end)
 function dataobj:CorkIt(frame)
 	if dataobj.player then
 		for bag=0,4 do
-			for slot=0,GetContainerNumSlots(bag) do
-				local _, qid, active = GetContainerItemQuestInfo(bag, slot)
+			for slot=1,Cork.API.GetContainerNumSlots(bag) do
+				local _, qid, active = Cork.API.GetContainerItemQuestInfo(bag, slot)
 				if qid and not active then
-					local id = GetContainerItemID(bag, slot)
+					local id = Cork.API.GetContainerItemID(bag, slot)
 					return frame:SetManyAttributes("type1", "item", "item1", "item:"..id)
 				end
 			end

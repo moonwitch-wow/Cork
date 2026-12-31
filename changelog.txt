@@ -1,3 +1,10 @@
+### WoW Forever port
+
+* Target interface 16001 and restrict loading to WoW Forever
+* Add adapters for modern spell, item, aura, container, and range APIs
+* Move Cork options to the Settings panel
+* Omit expansion-specific modules that do not apply to Forever
+
 ### 7.1.0.62-Beta
 
 * Add module for artifact research and rep tokens

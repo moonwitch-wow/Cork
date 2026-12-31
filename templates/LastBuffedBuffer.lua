@@ -13,7 +13,7 @@ function Cork:GenerateLastBuffedBuffer(spellname, icon)
 	local dataobj = ldb:NewDataObject("Cork "..spellname, {
 		type = "cork",
 		corktype = "buff",
-		tiplink = GetSpellLink(spellname),
+		tiplink = Cork.API.GetSpellLink(spellname),
 	})
 
 
@@ -32,10 +32,10 @@ function Cork:GenerateLastBuffedBuffer(spellname, icon)
 			return
 		end
 
-		local start, duration = GetSpellCooldown(spellname)
+		local start, duration = Cork.API.GetSpellCooldown(spellname)
 		if start == 0 then
 			if dataobj.lasttarget then
-				if not UnitAura(dataobj.lasttarget, spellname) then
+				if not Cork.API.UnitAura(dataobj.lasttarget, spellname) then
 					local _, class = UnitClass(dataobj.lasttarget)
 					return IconLine(icon, dataobj.lasttarget, class)
 				end
@@ -75,7 +75,7 @@ function Cork:GenerateLastBuffedBuffer(spellname, icon)
 	ae.RegisterEvent("Cork "..spellname, "UNIT_AURA", function(event, unit)
 		if not Cork.dbpc[spellname.."-enabled"] or blist[unit] then return end
 
-		local name, _, _, _, _, _, _, caster = UnitAura(unit, spellname)
+		local name, _, _, _, _, _, _, caster = Cork.API.UnitAura(unit, spellname)
 		local iscaster = name and caster and UnitIsUnit('player', caster)
 		local playertargetted = UnitIsUnit('player', unit)
 
@@ -91,7 +91,7 @@ function Cork:GenerateLastBuffedBuffer(spellname, icon)
 
 	local function TestUnit(unit)
 		if not UnitExists(unit) or GetNumGroupMembers() == 0 then return end
-		local name, _, _, _, _, _, _, caster = UnitAura(unit, spellname)
+		local name, _, _, _, _, _, _, caster = Cork.API.UnitAura(unit, spellname)
 		if not name or not caster or not UnitIsUnit('player', caster) then return end
 		dataobj.lasttarget = UnitName(unit)
 		return true
@@ -104,7 +104,7 @@ function Cork:GenerateLastBuffedBuffer(spellname, icon)
 
 	function dataobj:Init()
 		FindCurrent()
-		Cork.defaultspc[spellname.."-enabled"] = GetSpellInfo(spellname) ~= nil
+		Cork.defaultspc[spellname.."-enabled"] = Cork.API.GetSpellInfo(spellname) ~= nil
 	end
 
 	function dataobj:Scan()

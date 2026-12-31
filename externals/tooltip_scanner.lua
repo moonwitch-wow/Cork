@@ -68,9 +68,11 @@ local methods = {"SetMerchantCostItem", "SetBagItem", "SetAction",
   "SetUnitDebuff"}
 for _,m in pairs(methods) do
 	local orig = tip[m]
-	tip[m] = function(self, ...)
-		self:Erase()
-		return orig(self, ...)
+	if type(orig) == "function" then
+		tip[m] = function(self, ...)
+			self:Erase()
+			return orig(self, ...)
+		end
 	end
 end
 

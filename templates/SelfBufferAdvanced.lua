@@ -6,11 +6,11 @@ local ldb, ae = LibStub:GetLibrary("LibDataBroker-1.1"), LibStub("AceEvent-3.0")
 
 
 function Cork:GenerateAdvancedSelfBuffer(modulename, spellidlist, combatonly, usestance)
-	local spellname, _, defaulticon = GetSpellInfo(spellidlist[1])
+	local spellname, _, defaulticon = Cork.API.GetSpellInfo(spellidlist[1])
 	local myname = UnitName("player")
 	local buffnames, icons, known = {}, {}, {}
 	for _,id in pairs(spellidlist) do
-		local spellname, _, icon = GetSpellInfo(id)
+		local spellname, _, icon = Cork.API.GetSpellInfo(id)
 		buffnames[id], icons[spellname] =  spellname, icon
 	end
 
@@ -22,7 +22,7 @@ function Cork:GenerateAdvancedSelfBuffer(modulename, spellidlist, combatonly, us
 	})
 
 	local function RefreshKnownSpells() -- Refresh in case the player has learned this since login
-		for buff in pairs(icons) do known[buff] = GetSpellInfo(buff) end
+		for buff in pairs(icons) do known[buff] = Cork.API.GetSpellInfo(buff) end
 	end
 
 	function dataobj:Init()
@@ -42,7 +42,7 @@ function Cork:GenerateAdvancedSelfBuffer(modulename, spellidlist, combatonly, us
 				end
 			else
 				for _,buff in pairs(buffnames) do
-					local name, _, _, _, _, _, _, isMine = UnitAura("player", buff)
+					local name, _, _, _, _, _, _, isMine = Cork.API.UnitAura("player", buff)
 					if name and isMine then return end
 				end
 			end
@@ -95,7 +95,7 @@ function Cork:GenerateAdvancedSelfBuffer(modulename, spellidlist, combatonly, us
 
 		local function OnEnter(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetHyperlink(GetSpellLink(self.buffid))
+			GameTooltip:SetHyperlink(Cork.API.GetSpellLink(self.buffid))
 		end
 		local function OnLeave() GameTooltip:Hide() end
 

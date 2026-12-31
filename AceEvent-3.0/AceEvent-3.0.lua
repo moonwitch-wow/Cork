@@ -18,11 +18,15 @@ if not AceEvent.events then
 end
 
 function AceEvent.events:OnUsed(target, eventname) 
-	AceEvent.frame:RegisterEvent(eventname)
+	local ok = pcall(AceEvent.frame.RegisterEvent, AceEvent.frame, eventname)
+	if not ok then
+		AceEvent.unavailableEvents = AceEvent.unavailableEvents or {}
+		AceEvent.unavailableEvents[eventname] = true
+	end
 end
 
 function AceEvent.events:OnUnused(target, eventname) 
-	AceEvent.frame:UnregisterEvent(eventname)
+	pcall(AceEvent.frame.UnregisterEvent, AceEvent.frame, eventname)
 end
 
 

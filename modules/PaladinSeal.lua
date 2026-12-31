@@ -10,9 +10,9 @@ local ldb, ae = LibStub:GetLibrary("LibDataBroker-1.1"), LibStub("AceEvent-3.0")
 
 local spellidlist = {20375, 31892, 53736, 20164, 20165, 21084, 53720, 31801, 20166}
 
-local iconline = Cork.IconLine(select(3, GetSpellInfo(spellidlist[1])), "No seal!")
+local iconline = Cork.IconLine(select(3, Cork.API.GetSpellInfo(spellidlist[1])), "No seal!")
 local buffnames = {}
-for _,id in pairs(spellidlist) do buffnames[id] = GetSpellInfo(id) end
+for _,id in pairs(spellidlist) do buffnames[id] = Cork.API.GetSpellInfo(id) end
 
 local defaults = Cork.defaultspc
 defaults["Seal-enabled"] = true
@@ -21,7 +21,7 @@ local dataobj = LibStub:GetLibrary("LibDataBroker-1.1"):NewDataObject("Cork Seal
 
 local function Test()
 	if Cork.dbpc["Seal-enabled"] then
-		for _,buff in pairs(buffnames) do if UnitAura("player", buff) then return end end
+		for _,buff in pairs(buffnames) do if Cork.API.UnitAura("player", buff) then return end end
 		return iconline
 	end
 end

@@ -29,7 +29,7 @@ end
 
 
 local function MaxSize()
-	return IsQuestFlaggedCompleted(37485) and 1000 or 500
+	return ns.API.IsQuestFlaggedCompleted(37485) and 1000 or 500
 end
 
 

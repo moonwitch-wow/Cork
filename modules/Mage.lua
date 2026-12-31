@@ -4,7 +4,7 @@ if Cork.MYCLASS ~= "MAGE" then return end
 
 
 -- Ice Barrier
-local spellname, _, icon = GetSpellInfo(11426)
+local spellname, _, icon = Cork.API.GetSpellInfo(11426)
 local dataobj = Cork:GenerateSelfBuffer(spellname, icon)
 dataobj.checkcooldown = true
 
@@ -12,11 +12,11 @@ dataobj.checkcooldown = true
 -- Water Elemental (frost pet)
 local UnitAura = Cork.UnitAura or UnitAura
 local ldb, ae = LibStub:GetLibrary("LibDataBroker-1.1"), LibStub("AceEvent-3.0")
-local spellname, _, icon = GetSpellInfo(31687)
+local spellname, _, icon = Cork.API.GetSpellInfo(31687)
 local iconline = Cork.IconLine(icon, spellname)
 
 local function Init(self)
-	local name = GetSpellInfo(spellname)
+	local name = Cork.API.GetSpellInfo(spellname)
 	Cork.defaultspc[spellname.."-enabled"] = name ~= nil
 end
 
@@ -46,7 +46,7 @@ end
 
 local dataobj = ldb:NewDataObject("Cork "..spellname, {
 	type      = "cork",
-	tiplink   = GetSpellLink(spellname),
+	tiplink   = Cork.API.GetSpellLink(spellname),
 	Init      = Init,
 	Scan      = Scan,
 	CorkIt    = CorkIt,

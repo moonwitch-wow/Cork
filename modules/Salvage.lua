@@ -1,4 +1,4 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, ns = ...
 
@@ -31,7 +31,7 @@ local openable_ids = {
 local function Test()
 	if not ns.InGarrison() then return end
 	for id in pairs(openable_ids) do
-		if GetItemCount(id) > 0 then return id end
+		if ns.API.GetItemCount(id) > 0 then return id end
 	end
 end
 
@@ -44,8 +44,8 @@ function dataobj:Scan()
 
 	local id = Test()
 	if id then
-		local num = GetItemCount(id)
-		local itemname, _, _, _, _, _, _, _, _, texture = GetItemInfo(id)
+		local num = ns.API.GetItemCount(id)
+		local itemname, _, _, _, _, _, _, _, _, texture = ns.API.GetItemInfo(id)
 		if itemname then
 			self.player = ns.IconLine(texture, itemname.. " (".. num.. ")")
 		else

@@ -2,6 +2,14 @@ Cork is a reminder addon, aimed primarily at buffs.  Cork was inspired long ago
 by NeedyList, and has been Alpha quality for years.  Wrath introduces new buff
 query APIs that let me finally make Cork as small as I'd prefer, so I'm finally pushing out a beta-quality version.
 
+## WoW Forever
+
+This checkout is being ported for WoW Forever (interface 16001). It uses the
+modern `C_*` APIs through a small adapter and intentionally omits the old
+Garrison, Class Hall, artifact, talent-alert, and minimap-tracking modules.
+Spell and item reminders still need to be checked against the live Forever
+client and its current class/content rules.
+
 Cork provides, at it's heart, one-click buff casting.  Some non-buff reminders
 are included as well:
 

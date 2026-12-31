@@ -27,19 +27,17 @@ function Cork.GenerateMacro()
 		elseif c == "PRIEST"  then -- ic, ooc = 588, 21562 -- dead spells
 		end
 		if ic and ooc then
-			ic, ooc = GetSpellInfo(ic), GetSpellInfo(ooc)
+			ic, ooc = Cork.API.GetSpellInfo(ic), Cork.API.GetSpellInfo(ooc)
 			body = "#showtooltip [combat] "..ic.."; "..ooc.."\n/cast [combat] "..ic.."\n/stopmacro [combat]\n/click CorkFrame"
 		elseif ooc then
-			local ooc, _, texture = GetSpellInfo(ooc)
-			texture = texture:upper():match("^INTERFACE\\ICONS\\(.+)")
-			if texture then
-				icon = texture
-				body = "/click CorkFrame"
-			else
-				body = "#showtooltip "..ooc.."\n/click CorkFrame"
+			local ooc, _, texture = Cork.API.GetSpellInfo(ooc)
+			if type(texture) == "string" then
+				texture = texture:upper():match("^INTERFACE\\ICONS\\(.+)")
+				if texture then icon = texture end
 			end
+			body = "#showtooltip "..ooc.."\n/click CorkFrame"
 		elseif ic then
-			ic = GetSpellInfo(ic)
+			ic = Cork.API.GetSpellInfo(ic)
 			body = "#showtooltip [combat] "..ic.."\n/cast [combat] "..ic.."\n/stopmacro [combat]\n/click CorkFrame"
 		else
 			body = "/click CorkFrame"

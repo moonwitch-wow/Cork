@@ -3,8 +3,8 @@ local myname, Cork = ...
 if Cork.MYCLASS ~= "WARLOCK" then return end
 
 local myname, Cork = ...
-local spellname = GetSpellInfo(6201)
-local IconLine = Cork.IconLine(GetItemIcon(5509), spellname)
+local spellname = Cork.API.GetSpellInfo(6201)
+local IconLine = Cork.IconLine(Cork.API.GetItemIcon(5509), spellname)
 local ldb, ae = LibStub:GetLibrary("LibDataBroker-1.1"), LibStub("AceEvent-3.0")
 
 local ITEMS
@@ -16,7 +16,7 @@ end
 local dataobj = ldb:NewDataObject("Cork Healthstone", {type = "cork", tiptext = "Warn when you do not have a healthstone in your bags."})
 
 function dataobj:Init()
-	Cork.defaultspc["Healthstone-enabled"] = GetSpellInfo(spellname)
+	Cork.defaultspc["Healthstone-enabled"] = Cork.API.GetSpellInfo(spellname)
 end
 
 function dataobj:Scan()
@@ -26,7 +26,7 @@ function dataobj:Scan()
 	end
 
 	for _,id in pairs(ITEMS) do
-		if (GetItemCount(id) or 0) > 0 then
+		if (Cork.API.GetItemCount(id) or 0) > 0 then
 			dataobj.player = nil
 			return
 		end

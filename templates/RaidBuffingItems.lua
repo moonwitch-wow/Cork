@@ -1,4 +1,4 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, Cork = ...
 local UnitAura = Cork.UnitAura or UnitAura
@@ -23,10 +23,10 @@ function Cork:GenerateItemBuffer(class, itemid, spellid, classspellid)
 
 	Cork.hasgroupspell = true
 
-	local spellname = GetSpellInfo(spellid)
-	local classspellname = GetSpellInfo(classspellid)
-	local itemname = GetItemInfo(itemid)
-	local icon = GetItemIcon(itemid)
+	local spellname = Cork.API.GetSpellInfo(spellid)
+	local classspellname = Cork.API.GetSpellInfo(classspellid)
+	local itemname = Cork.API.GetItemInfo(itemid)
+	local icon = Cork.API.GetItemIcon(itemid)
 
 	local SpellCastableOnUnit, IconLine = self.SpellCastableOnUnit, self.IconLine
 
@@ -49,10 +49,10 @@ function Cork:GenerateItemBuffer(class, itemid, spellid, classspellid)
 	end
 
 	local function Test(unit)
-		if hasclass or not Cork.dbpc[spellname.."-enabled"] or (IsResting() and not Cork.db.debug) or not ValidUnit(unit) or (GetItemCount(itemid) or 0) == 0 then return end
+		if hasclass or not Cork.dbpc[spellname.."-enabled"] or (IsResting() and not Cork.db.debug) or not ValidUnit(unit) or (Cork.API.GetItemCount(itemid) or 0) == 0 then return end
 		if unit == "player" and GetNumGroupMembers() == 0 then return end
 
-		if not (UnitAura(unit, classspellname) or UnitAura(unit, spellname)) then
+		if not (Cork.API.UnitAura(unit, classspellname) or Cork.API.UnitAura(unit, spellname)) then
 			local _, token = UnitClass(unit)
 			return IconLine(icon, UnitName(unit), token)
 		end
@@ -75,7 +75,7 @@ function Cork:GenerateItemBuffer(class, itemid, spellid, classspellid)
 
 	local raidneeds = {}
 	function dataobj:CorkIt(frame)
-		if (GetItemCount(itemid) or 0) == 0 then return end
+		if (Cork.API.GetItemCount(itemid) or 0) == 0 then return end
 
 		-- Only use our item if everyone in need is in range, online and alive
 		local cast = false
@@ -84,13 +84,13 @@ function Cork:GenerateItemBuffer(class, itemid, spellid, classspellid)
 			if select(3, GetRaidRosterInfo(i)) > Cork.RaidThresh() then
 				local _, _, _, _, _, _, zone, online, dead = GetRaidRosterInfo(i)
 				if not online or dead then return end
-				if dataobj[unit] and (not zone or not ValidUnit(unit) or IsItemInRange(17202, unit) ~= 1) then return end
+				if dataobj[unit] and (not zone or not ValidUnit(unit) or Cork.API.IsItemInRange(17202, unit) ~= 1) then return end
 				if dataobj[unit] then cast = true end
 			end
 		end
 		for i=1,GetNumSubgroupMembers() do
 			local unit = "party"..i
-			if dataobj[unit] and (not ValidUnit(unit) or IsItemInRange(17202, unit) ~= 1) then return end
+			if dataobj[unit] and (not ValidUnit(unit) or Cork.API.IsItemInRange(17202, unit) ~= 1) then return end
 			if dataobj[unit] then cast = true end
 		end
 		if cast then return frame:SetManyAttributes("type1", "item", "item1", "item:"..itemid) end

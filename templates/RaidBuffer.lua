@@ -1,4 +1,4 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, Cork = ...
 local UnitAura = Cork.UnitAura or UnitAura
@@ -27,17 +27,17 @@ function Cork:GenerateRaidBuffer(spellname, icon, altspellname, manausers_only, 
 	local dataobj = ldb:NewDataObject("Cork "..spellname, {
 		type = "cork",
 		corktype = "buff",
-		tiplink = GetSpellLink(spellname),
+		tiplink = Cork.API.GetSpellLink(spellname),
 	})
 
 	function dataobj:Init()
-		Cork.defaultspc[spellname.."-enabled"] = GetSpellInfo(spellname) ~= nil
+		Cork.defaultspc[spellname.."-enabled"] = Cork.API.GetSpellInfo(spellname) ~= nil
 	end
 
 	local function Test(unit)
 		if not Cork.dbpc[spellname.."-enabled"] or (IsResting() and not Cork.db.debug) or not Cork:ValidUnit(unit) then return end
 
-		if not UnitAura(unit, spellname) and (not altspellname or not UnitAura(unit, altspellname)) and (not extra_test or not extra_test(unit)) then
+		if not Cork.API.UnitAura(unit, spellname) and (not altspellname or not Cork.API.UnitAura(unit, altspellname)) and (not extra_test or not extra_test(unit)) then
 			local _, token = UnitClass(unit)
 			if not manausers_only or MagicClasses[token] then return IconLine(icon, UnitName(unit), token) end
 		end
@@ -52,7 +52,7 @@ function Cork:GenerateRaidBuffer(spellname, icon, altspellname, manausers_only, 
 
 
 	function dataobj:CorkIt(frame)
-		local spell = altspellname and GetSpellInfo(altspellname) or spellname
+		local spell = altspellname and Cork.API.GetSpellInfo(altspellname) or spellname
 		if self.player and SpellCastableOnUnit(spell, "player") then return frame:SetManyAttributes("type1", "spell", "spell", spell, "unit", "player") end
 		for unit in ldb:pairs(self) do if SpellCastableOnUnit(spell, unit) then return frame:SetManyAttributes("type1", "spell", "spell", spell, "unit", unit) end end
 	end

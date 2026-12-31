@@ -3,7 +3,7 @@ local myname, ns = ...
 
 
 local WQ_QUEST_ID = 44175
-local WQ_BUFF, _, WQ_BUFF_ICON = GetSpellInfo(186404)
+local WQ_BUFF, _, WQ_BUFF_ICON = ns.API.GetSpellInfo(186404)
 local WQ_ICONLINE = ns.IconLine(WQ_BUFF_ICON, "Bonus event quest")
 
 
@@ -32,7 +32,7 @@ end
 
 
 local function Test()
-	if not UnitAura("player", WQ_BUFF) then return end
+	if not ns.API.UnitAura("player", WQ_BUFF) then return end
 	if GetQuestLogIndexByID(WQ_QUEST_ID) ~= 0 then return end
 	if IsCompleted() then return end
 	return WQ_ICONLINE

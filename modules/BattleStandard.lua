@@ -1,4 +1,4 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, Cork = ...
 local UnitAura = Cork.UnitAura or UnitAura
@@ -7,14 +7,15 @@ local ldb, ae = LibStub:GetLibrary("LibDataBroker-1.1"), LibStub("AceEvent-3.0")
 
 local ally = UnitFactionGroup('player') == "Alliance"
 local ids = ally and {64399, 64398, 63359} or {64402, 64401, 64400}
-local buffname = GetSpellInfo(90633)
+local buffname = Cork.API.GetSpellInfo(90633)
+if not buffname then return end
 local name = "Cork "..buffname
-local iconline = Cork.IconLine(GetItemIcon(ids[1]), buffname)
+local iconline = Cork.IconLine(Cork.API.GetItemIcon(ids[1]), buffname)
 local coolingdown
 
 
 local dataobj = LibStub:GetLibrary("LibDataBroker-1.1"):NewDataObject(name, {
-	type = "cork", tiplink = GetSpellLink(buffname),
+	type = "cork", tiplink = Cork.API.GetSpellLink(buffname),
 	corktype = "item",
 	tiplink = "item:"..ids[1],
 	priority = 9,
@@ -23,13 +24,13 @@ local dataobj = LibStub:GetLibrary("LibDataBroker-1.1"):NewDataObject(name, {
 
 local function FindItem()
 	for _,id in ipairs(ids) do
-		if GetItemCount(id) > 0 then return id end
+		if Cork.API.GetItemCount(id) > 0 then return id end
 	end
 end
 
 
 local function HasBuff()
-	return UnitAura("player", buffname)
+	return Cork.API.UnitAura("player", buffname)
 end
 
 
@@ -50,10 +51,10 @@ local function Test(unit)
 	local id = FindItem()
 	if not id then return end
 
-	local start, duration = GetItemCooldown(id)
-	if start > 0 then
+	local start, duration = Cork.API.GetItemCooldown(id)
+	if start and start > 0 then
 		coolingdown = true
-		Cork.StartTimer(start + duration, CooldownFinish)
+		Cork.StartTimer(start + (duration or 0), CooldownFinish)
 	elseif not (IsResting() and not Cork.db.debug) then
 		return iconline
 	end

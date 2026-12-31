@@ -22,7 +22,7 @@ local function Test(self, ...)
 	local id = GetInventoryItemID('player', mainhand)
 	if not id then return end
 
-	local _, _, _, _, _, _, _, _, slot = GetItemInfo(id)
+	local _, _, _, _, _, _, _, _, slot = Cork.API.GetItemInfo(id)
 	if not slot or not onehandtypes[slot] then return end
 
 	return self.oldtest(...)
@@ -39,7 +39,7 @@ ae.RegisterEvent(dataobj, "UNIT_INVENTORY_CHANGED")
 
 
 -- Utility poisons
-local dataobj = Cork:GenerateAdvancedSelfBuffer("Non-Lethal Poison", {3408, 5761, 108211}) -- Crippling, Numbing, Leeching
+local dataobj = Cork:GenerateAdvancedSelfBuffer("Non-Lethal Poison", {3408, 5761}) -- Crippling, Mind-numbing
 dataobj.oldtest = dataobj.Test
 dataobj.Test = Test
 dataobj.UNIT_INVENTORY_CHANGED = UNIT_INVENTORY_CHANGED

@@ -25,7 +25,7 @@ local function Scan(self, event)
 		return
 	end
 
-	self.player = IconLine(GetItemIcon(id), (GetItemInfo(id)))
+	self.player = IconLine(Cork.API.GetItemIcon(id), (Cork.API.GetItemInfo(id)))
 end
 
 

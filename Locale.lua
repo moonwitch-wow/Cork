@@ -19,6 +19,11 @@ ns.classnames = {
 
 ns.colors = {}
 for token in pairs(ns.classnames) do
-	local c = RAID_CLASS_COLORS[token]
-	ns.colors[token] = string.format("%02x%02x%02x", c.r*255, c.g*255, c.b*255)
+	local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[token]
+	if not c and C_ClassColor and C_ClassColor.GetClassColor then
+		c = C_ClassColor.GetClassColor(token)
+	end
+	local r, g, b = 1, 1, 1
+	if c then r, g, b = c.r or r, c.g or g, c.b or b end
+	ns.colors[token] = string.format("%02x%02x%02x", r*255, g*255, b*255)
 end

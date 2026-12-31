@@ -1,4 +1,4 @@
-if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
+if select(4, GetBuildInfo()) ~= 16001 and WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return end
 
 local myname, ns = ...
 local ae = LibStub("AceEvent-3.0")
@@ -6,7 +6,7 @@ local ae = LibStub("AceEvent-3.0")
 
 local maxlevel = GetMaxPlayerLevel()
 local itemname = "Pilgrim's Bounty Rep Buff"
-local spellname, _, icon = GetSpellInfo(61849)
+local spellname, _, icon = ns.API.GetSpellInfo(61849)
 local dataobj = ns:GenerateSelfBuffer(itemname, icon, spellname)
 ns.defaultspc[itemname.."-enabled"] = true
 

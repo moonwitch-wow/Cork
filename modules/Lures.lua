@@ -35,11 +35,11 @@ local lures = {
 }
 local function Test(id)
 	if not Cork.dbpc[dataobj.name.."-enabled"] then return end
-	if not IsEquippedItemType("Fishing Pole") then return end
-	if GetWeaponEnchantInfo() then return end
+	if not Cork.API.IsEquippedItemType("Fishing Pole") then return end
+	if Cork.API.HasWeaponEnchant(1) or Cork.API.HasWeaponEnchant(2) then return end
 
 	for _,id in ipairs(lures) do
-		if GetItemCount(id) > 0 then return id end
+		if Cork.API.GetItemCount(id) > 0 then return id end
 	end
 end
 
@@ -49,7 +49,7 @@ function dataobj:Scan(event, unit)
 
 	local id = Test()
 	if id then
-		self.player = IconLine(GetItemIcon(id), (GetItemInfo(id)))
+		self.player = IconLine(Cork.API.GetItemIcon(id), (Cork.API.GetItemInfo(id)))
 	else
 		self.player = nil
 	end

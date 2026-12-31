@@ -1,12 +1,11 @@
 
 local myname, Cork = ...
-local UnitAura = UnitAura
 local ldb, ae = LibStub:GetLibrary("LibDataBroker-1.1"), LibStub("AceEvent-3.0")
 
 
-local spellname, _, icon = GetSpellInfo(57139) -- RTL
-local spellname2, _, icon2 = GetSpellInfo(44102) -- TBC
-local spellname3, _, icon3 = GetSpellInfo(24799) -- ERA
+local spellname, _, icon = Cork.API.GetSpellInfo(57139) -- RTL
+local spellname2, _, icon2 = Cork.API.GetSpellInfo(44102) -- TBC
+local spellname3, _, icon3 = Cork.API.GetSpellInfo(24799) -- ERA
 icon = icon or icon2 or icon3
 spellname = spellname or spellname2 or spellname3
 
@@ -25,9 +24,9 @@ Cork.defaultspc[spellname.."-enabled"] = UnitLevel("player") >= 10
 local function Test(unit)
 	if not Cork.dbpc[spellname.."-enabled"] then return end
 	if not IsInInstance() then return end
-	if UnitAura("player", spellname) then return end
-	if UnitAura("player", spellname2) then return end
-	if UnitAura("player", spellname3) then return end
+	if Cork.API.UnitAura("player", spellname) then return end
+	if Cork.API.UnitAura("player", spellname2) then return end
+	if Cork.API.UnitAura("player", spellname3) then return end
 	return iconline
 end
 
@@ -39,7 +38,7 @@ function dataobj:Scan() self.custom = Test() end
 function dataobj:CorkIt(frame)
 	local macro = Cork.dbpc[spellname.."-macro"]
 	local id = Cork.dbpc[spellname.."-item"]
-	if self.custom and id and GetItemCount(id) > 0 then
+	if self.custom and id and Cork.API.GetItemCount(id) > 0 then
 		return frame:SetManyAttributes("type1", "item", "item1", "item:"..id)
 	end
 end
@@ -58,15 +57,13 @@ local FOOD_TYPE, FOOD_SUBTYPE = 0, 5
 local function IsFood(id)
 	if not id then return end
 
-	local _, _, _, _, _, _, _, _, _, _, _, type, subtype = GetItemInfo(id)
+	local _, _, _, _, _, _, _, _, _, _, _, type, subtype = Cork.API.GetItemInfo(id)
 	return type == FOOD_TYPE and subtype == FOOD_SUBTYPE
 end
 
 frame:SetScript("OnShow", function()
 	local EDGEGAP, ROWHEIGHT, ROWGAP, GAP = 16, 18, 2, 4
 	local Update
-	local FOOD = C_AuctionHouse and C_AuctionHouse.GetAuctionItemSubClasses(4) or GetAuctionItemSubClasses(4)
-
 	local function GetFoods()
 		local t = {}
 		local mylevel = UnitLevel('player')
@@ -76,8 +73,8 @@ frame:SetScript("OnShow", function()
 		end
 
 		for bag=0,4 do
-			for slot=1,GetContainerNumSlots(bag) do
-				local id = GetContainerItemID(bag, slot)
+			for slot=1,Cork.API.GetContainerNumSlots(bag) do
+				local id = Cork.API.GetContainerItemID(bag, slot)
 				if IsFood(id) then t[id] = true end
 			end
 		end
@@ -128,7 +125,7 @@ frame:SetScript("OnShow", function()
 		local lasticon
 		for i,id in ipairs(foods) do
 			local butt = buffbuttons[id]
-			butt.icon:SetTexture(GetItemIcon(id))
+			butt.icon:SetTexture(Cork.API.GetItemIcon(id))
 			butt:SetChecked(Cork.dbpc[spellname.."-item"] == id)
 			butt:Show()
 			if lasticon then lasticon:SetPoint("RIGHT", butt, "LEFT", -ROWGAP, 0) end
